@@ -6,6 +6,7 @@ set -e
 PAGE=$1; STEPS=$2; OUT=$3; BOOK=${4:-}
 Q=?; [ -n "$BOOK" ] && Q="?book=$BOOK&"
 [ -n "$OUT" ] || { echo "usage: sh shoot.sh page.html steps outdir" >&2; exit 2; }
+node "$(dirname "$0")/check.mjs" "$PAGE"  # rule check first; a failure stops here (set -e)
 B=
 for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
          "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" \
