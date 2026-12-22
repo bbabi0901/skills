@@ -1,0 +1,3 @@
+interface:
+  display_name: "Explainer Page"
+  short_description: "Step-by-step flow page in one HTML file, with a component diagram"

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>흐름 설명</title>
+<style>
+/* ===== 엔진 CSS: 바꾸지 않는다 ===== */
+html { color-scheme:light dark; }
+body { margin:0; background:#f6f6f6; }
+@media (prefers-color-scheme: dark) { body { background:#111; } }
+.xp { max-width:1400px; margin:0 auto; padding:16px 16px 40px; box-sizing:border-box;
+  --ink:#152b40; --muted:#4b6074; --line:#d8e2ea; --card:#fff; --paper:#fffefa; --frame:#cfdae4; --box:#9fb3c4; --edge:#7d93a6; --soft:#f3f7fa;
+  --green:#006b5e; --gl:#e1f6ef; --on:#f4fcf9; --on-green:#fff; --violet:#5642a6; --vl:#f0edff; --amber:#8c4b06; --al:#fff2d8; --navy:#13283c; --mark:#fde68a;
+  font:14px/1.6 "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; color:var(--ink); word-break:keep-all; overflow-wrap:anywhere; letter-spacing:-.02em; }
+@media (prefers-color-scheme: dark) {
+  .xp { --ink:#e3eaf0; --muted:#a3b2c0; --line:#2e3a45; --card:#191919; --paper:#15191d; --frame:#33414d; --box:#53697b; --edge:#7d93a6; --soft:#222a31;
+    --green:#4fd1b5; --gl:#123a33; --on:#12302a; --on-green:#0c1f1b; --violet:#ab9cff; --vl:#2a2450; --amber:#f2b85c; --al:#3b2b12; --navy:#0d1b28; --mark:#806010; }
+}
+.xp h1, .xp h2, .xp p { margin:0; }
+.xp p { color:var(--muted); }
+.xp button { min-height:0; font:inherit; letter-spacing:inherit; border:0; border-radius:9px; cursor:pointer; font-weight:700; }
+.xp :focus-visible { outline:3px solid #186dda; outline-offset:2px; }
+.xcard { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+.xp .gap { margin-top:14px; }
+.xp .head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+.xp h1 { font-size:20px; font-weight:800; letter-spacing:-.04em; line-height:1.35; }
+.xp h1 mark { background:linear-gradient(transparent 60%, var(--mark) 60%); color:inherit; }
+.xp [hidden] { display:none !important; }
+.xp .books { display:flex; gap:6px; margin:0 0 8px; flex-wrap:wrap; }
+.xp .books button { font:inherit; font-size:14px; font-weight:750; padding:7px 16px; border:1px solid var(--line); border-radius:12px; background:var(--soft); color:var(--muted); cursor:pointer; }
+.xp .books button.cur { background:var(--card); color:var(--ink); box-shadow:inset 0 -3px 0 var(--green); }
+.xp .tools { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.xp .lgd { display:flex; gap:12px; flex-wrap:wrap; font-size:12.5px; font-weight:650; }
+.xp .lgd span { display:flex; align-items:center; gap:6px; }
+.xp .sw { width:24px; border-top:2.5px solid var(--edge); } .xp .sw.dash { border-top-style:dashed; }
+.xp .zoom { background:var(--card); border:1px solid var(--line); padding:7px 12px; color:var(--ink); }
+.xp .dgwrap { background:var(--paper); border:1px solid var(--frame); border-radius:14px; overflow-x:auto; }
+.xp .dgwrap svg { display:block; width:100%; height:auto; max-height:calc(100vh - 220px); min-height:300px; }
+.xp .dgwrap.big { position:fixed; inset:0; z-index:50; border-radius:0; overflow:auto; padding:12px; }
+.xp .dgwrap.big svg { min-width:1000px; max-height:none; }
+.xp .dgwrap .close { display:none; } .xp .dgwrap.big .close { display:block; position:sticky; left:12px; top:0; margin-bottom:8px; background:var(--navy); color:#fff; padding:9px 14px; }
+.xp .hint { font-size:12.5px; margin-top:6px; }
+.xp .frame rect { fill:none; stroke-width:2.4; stroke:var(--ink); } .xp .frame.violet rect { stroke:var(--violet); }
+.xp .frame text { font-weight:800; font-size:21px; fill:var(--ink); } .xp .frame.violet text { fill:var(--violet); }
+.xp .node { cursor:pointer; }
+.xp .node .box { fill:var(--card); stroke:var(--box); stroke-width:1.8; }
+.xp .node .t { font-weight:800; font-size:20px; fill:var(--ink); }
+.xp .node .s { font-size:15.5px; fill:var(--muted); }
+.xp .tag-g { fill:var(--gl); } .xp .tag-v { fill:var(--vl); } .xp .tag-a { fill:var(--al); }
+.xp .tagt { font-size:14.5px; font-weight:750; } .xp .tagt.kid { font-size:16px; }
+.xp .tt-g { fill:var(--green); } .xp .tt-v { fill:var(--violet); } .xp .tt-a { fill:var(--amber); }
+.xp .edge { fill:none; stroke:var(--edge); stroke-width:2.2; } .xp .edge.dash { stroke-dasharray:7 6; }
+.xp .elabel { font-size:14.5px; font-weight:750; fill:var(--muted); paint-order:stroke; stroke:var(--paper); stroke-width:5px; }
+.xp .node, .xp .edge, .xp .elabel { transition:opacity .4s; }
+.xp .dim .node, .xp .dim .edge, .xp .dim .elabel { opacity:.16; }
+.xp .dim .on { opacity:1; }
+.xp.nodim .dim .node, .xp.nodim .dim .edge, .xp.nodim .dim .elabel { opacity:1; }
+.xp .node.on .box { stroke:var(--green); stroke-width:3.2; fill:var(--on); animation:glow 1.8s ease-in-out infinite; }
+.xp .edge.on { stroke:var(--green); stroke-width:3.4; } .xp .elabel.on { fill:var(--green); }
+@keyframes glow { 0%,100% { stroke-width:3.2; } 50% { stroke-width:5.5; } }
+.xp .mover { fill:var(--green); stroke:var(--card); stroke-width:2.5; pointer-events:none; } .xp .mover.d { fill:var(--violet); }
+.xp .badge circle { fill:var(--green); stroke:var(--card); stroke-width:2.5; }
+.xp .badge text { fill:var(--on-green); font-size:14px; font-weight:800; letter-spacing:0; }
+.xp .player { margin-top:8px; background:var(--navy); border-radius:12px; padding:8px 10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.xp .steps { flex:1; display:flex; gap:4px; min-width:200px; }
+.xp .steps button { flex:1; min-width:0; background:none; color:#c9d6e2; font-size:12.5px; line-height:1.3; padding:10px 2px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; border-radius:0; position:relative; }
+.xp .steps button:before { content:""; position:absolute; top:0; left:0; right:0; height:6px; border-radius:4px; background:#4a6175; }
+.xp .steps button.done:before { background:#6ee7b7; } .xp .steps button.cur { color:#fff; } .xp .steps button.cur:before { background:#a7f3d0; box-shadow:0 0 0 2px #ffffff40; }
+.xp .pn { display:flex; gap:6px; } .xp .pn button { background:#fff; color:#152b40; padding:6px 11px; } .xp .pn .ghost { background:none; color:#c9d6e2; border:1px solid #4a6175; }
+.xp .body { display:grid; grid-template-columns:minmax(0,1fr) 270px; gap:12px; margin-top:10px; align-items:start; }
+@media (min-width:861px) and (max-width:1300px) { .xp .body { grid-template-columns:minmax(0,1fr) 230px; } }
+.xp .explain { border:1px solid var(--line); border-radius:12px; padding:12px; }
+.xp .when { background:var(--gl); color:var(--green); border-radius:10px; padding:6px 10px; font-weight:800; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; margin-bottom:8px; }
+.xp .when b { font-size:18px; line-height:1.3; } .xp .when small { font-size:12.5px; font-weight:650; }
+.xp .explain h2 { font-size:16px; font-weight:700; line-height:1.4; letter-spacing:-.035em; } .xp .explain p { margin-top:5px; font-size:13.5px; }
+.xp .seq { margin:8px 0 0; padding-left:20px; font-size:13.5px; list-style:decimal; }
+.xp .seq li { display:list-item; margin-top:6px; padding:0; } .xp .seq li::marker { color:var(--green); font-weight:800; }
+.xp .seq .why { display:block; color:var(--muted); font-size:12.5px; line-height:1.5; margin-top:1px; }
+.xp .more-btn { margin-top:10px; width:100%; background:var(--card); border:1px solid var(--line); color:var(--green); padding:7px 10px; font-size:13px; font-weight:750; }
+.xp dialog.more { max-width:620px; width:calc(100% - 40px); border:0; border-radius:14px; padding:22px 24px 18px; background:var(--card); color:var(--ink); box-shadow:0 20px 60px #0f1e2c55; }
+.xp dialog.more::backdrop { background:#0f1e2c88; }
+.xp dialog.more small { color:var(--green); font-weight:800; font-size:12.5px; }
+.xp dialog.more h3 { font-size:19px; font-weight:750; letter-spacing:-.03em; margin:4px 0 10px; }
+.xp dialog.more p { font-size:15px; line-height:1.75; margin-top:10px; }
+.xp dialog.more .x { float:right; background:var(--soft); color:var(--ink); padding:5px 11px; font-size:13px; }
+.xp .kv { display:grid; gap:6px; margin-top:10px; }
+.xp .kv div { background:var(--soft); border-radius:8px; padding:6px 10px; font-size:13px; }
+.xp .kv b { display:block; font-size:12px; color:var(--muted); font-weight:750; margin-bottom:2px; }
+.xp .kv .caution { background:var(--al); } .xp .kv .caution b { color:var(--amber); }
+.xp .chip { display:inline-block; font-size:12px; font-weight:750; padding:3px 10px; border-radius:7px; background:var(--gl); color:var(--green); vertical-align:middle; }
+.xp .chip.v { background:var(--vl); color:var(--violet); } .xp .chip.a { background:var(--al); color:var(--amber); }
+.xp .sec h2 { font-size:17px; font-weight:700; margin-bottom:6px; }
+.xp .faq details { margin:0; font-size:14px; border-top:1px solid var(--line); padding:9px 2px; } .xp .faq details:first-of-type { border-top:0; }
+.xp .faq summary { font-weight:750; cursor:pointer; color:var(--ink); } .xp .faq details p { margin-top:8px; }
+.xp .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+@media (max-width:860px) { .xp .two, .xp .body { grid-template-columns:minmax(0,1fr); } .xp .dgwrap svg { min-width:640px; max-height:none; } }
+@media (prefers-reduced-motion: reduce) { .xp .node, .xp .edge, .xp .elabel { transition:none; } .xp .node.on .box { animation:none; } }
+</style>
+</head>
+<body>
+<div class="xp" id="xp">
+  <div class="books" id="books" role="tablist" aria-label="책갈피" hidden></div>
+  <div class="xcard">
+    <div class="head">
+      <div><h1 id="title"></h1></div>
+      <div class="tools">
+        <div class="lgd" id="lgd"><span><i class="sw"></i><b id="lg0"></b></span><span><i class="sw dash"></i><b id="lg1"></b></span></div>
+        <button class="zoom" id="zoom" aria-expanded="false">🔍 크게 보기</button>
+      </div>
+    </div>
+    <div class="body"><div>
+      <div class="dgwrap" id="dg"><button class="close" id="close">✕ 닫기</button></div>
+      <div class="player">
+        <div class="steps" role="tablist" aria-label="단계" id="steps"></div>
+        <div class="pn"><button class="ghost" id="prev">‹ 이전</button><button id="next">다음 ›</button></div>
+      </div>
+    </div>
+    <aside class="explain" role="status" aria-live="polite">
+      <div class="when" id="ex-when"><small id="ex-n"></small><b id="ex-t"></b><small id="ex-w"></small></div>
+      <h2 id="ex-h"></h2><p id="ex-p" hidden></p><ol class="seq" id="ex-seq" hidden></ol>
+      <button class="more-btn" id="more" hidden>📖 이 단계 자세히 보기</button>
+      <div class="kv"><div><b>어디서</b><span id="ex-where"></span></div><div><b>결과물</b><span id="ex-out"></span></div><div class="caution"><b>막히거나 실패하면</b><span id="ex-fail"></span></div></div>
+      <p class="hint">상자를 누르면 그 단계로 갑니다. ←/→ 키도 됩니다.</p>
+    </aside></div>
+  </div>
+  <dialog class="more" id="dlg" aria-labelledby="dlg-h"><button class="x" id="dlg-x">✕ 닫기</button><small id="dlg-n"></small><h3 id="dlg-h"></h3><div id="dlg-p"></div></dialog>
+
+<!-- ===== EXTRA 시작: 그림 아래 카드(다루는 범위, 헷갈리는 점, 안전장치) ===== -->
+  <div class="two gap">
+    <div class="xcard faq sec"><h2>헷갈리는 점</h2>
+      <details open><summary>창고가 주문을 직접 받나요?</summary><p>아니요. 주문은 언제나 우리 서버가 받고, 창고에는 서버가 출고를 요청합니다. 그래서 화살표가 서버에서 창고로 나갑니다.</p></details>
+    </div>
+    <div class="xcard faq sec"><h2>안전장치</h2>
+      <details open><summary>창고가 응답하지 않으면요?</summary><p>서버가 출고 요청을 보관해 두었다가 10분마다 다시 보냅니다.</p></details>
+    </div>
+  </div>
+<!-- ===== EXTRA 끝 ===== -->
+</div>
+
+<script>
+// ===== DATA 시작: 이 블록만 바꾼다 =====
+// 그림이 둘 이상이면 const DATA = [{tab:'기획', ...}, {tab:'개발', ...}]처럼 배열로 쓴다. 책갈피가 생긴다.
+const DATA = {
+  name: '주문 처리 흐름도',
+  title: ['주문이 들어오면 ', '서버가 창고에 출고를 요청합니다'],
+  legend: ['우리 서버 안에서 직접 하는 일', '바깥 회사를 거쳐 일어나는 일'],
+  size: [1100, 560],
+  frames: [
+    { x: 20, y: 30, w: 640, h: 510, label: '🏢 우리 서버', tone: 'ink' },
+    { x: 700, y: 30, w: 380, h: 510, label: '🚚 물류 회사 서버', tone: 'violet' }],
+  boxes: [
+    {id:'shop',x:40,y:110,w:220,h:120,title:'🛒 쇼핑몰 화면',lines:['손님이 보는 웹페이지','주문 버튼을 누름']},
+    {id:'api',x:360,y:110,w:260,h:170,title:'⚙ 주문 서버',lines:['Node.js 프로그램','1. 주문 저장','2. 창고에 출고 요청'],tag:['10분마다 다시 시도','g']},
+    {id:'db',x:40,y:330,w:580,h:190,title:'🗄 데이터베이스',lines:['주문과 출고 상태를 보관'],kids:[['주문 표','주문 한 건마다 한 줄','g'],['출고 표','보낸 요청과 결과','v']]},
+    {id:'wms',x:720,y:110,w:340,h:170,title:'🏭 창고 시스템',lines:['물류 회사가 운영','출고 요청을 받아 포장']},
+    {id:'truck',x:720,y:350,w:340,h:120,title:'🚚 택배',lines:['포장된 상자를 배송']}],
+  lines: [
+    {id:'e1',from:'shop',to:'api',d:'M262 170 H357',label:'주문 보냄',lx:272,ly:160},
+    {id:'e2',from:'api',to:'db',d:'M490 282 V327',label:'주문 저장',lx:500,ly:310},
+    {id:'e3',from:'api',to:'wms',d:'M622 190 H717',label:'출고 요청',lx:632,ly:216,dash:true},
+    {id:'e4',from:'wms',to:'truck',d:'M890 282 V347',label:'상자 넘김',lx:900,ly:320}],
+  overview: {k:'전체',on:[],h:'손님의 주문이 창고를 거쳐 택배로 나갑니다',p:'손님이 주문하면 주문 서버가 주문을 저장하고, 물류 회사 창고에 출고를 요청합니다. 창고가 포장해 택배로 넘깁니다. 움직이는 점이 일의 방향입니다.',where:'우리 서버 → 물류 회사',out:'배송되는 상자',fail:'창고가 응답하지 않으면 서버가 10분마다 다시 요청'},
+  steps: [
+    {k:'주문',t:'손님이 누르면',w:'즉시',h:'손님이 주문을 보냅니다',p:'쇼핑몰 화면이 주문 내용을 주문 서버에 보냅니다.',where:'손님 브라우저 → 우리 서버',out:'주문 요청',fail:'서버가 꺼져 있으면 화면에 오류가 나옴',on:['e1']},
+    {k:'저장',t:'주문을 받으면',w:'1초 안',h:'주문 서버가 주문을 저장합니다',p:'주문 서버는 주문 표에 한 줄을 씁니다. 이 줄이 있어야 나중에 출고 상태를 맞춰 볼 수 있습니다.',where:'우리 서버',out:'주문 표의 새 줄',fail:'저장에 실패하면 손님에게 다시 시도하라고 알림',on:['e2']},
+    {k:'출고',t:'저장 직후',w:'몇 초',h:'창고에 출고를 요청합니다',p:'주문 서버가 물류 회사 창고 시스템에 출고를 요청하고, 보낸 요청을 출고 표에 적습니다.',where:'우리 서버 → 물류 회사',out:'출고 요청 한 건',fail:'창고가 응답하지 않으면 10분마다 다시 보냄',on:['e3','db'],seq:[['e3','주문 서버가 창고에 출고를 요청함','출고 요청','창고가 상자를 포장하려면 무엇을 보낼지 알아야 합니다.'],['db','주문 서버가 보낸 요청을 출고 표에 적음',null,'창고가 응답하지 않으면 이 표를 보고 다시 보냅니다.']]},
+    {k:'배송',t:'포장이 끝나면',w:'하루 안',h:'창고가 택배에 넘깁니다',p:'창고가 상자를 포장해 택배 회사에 넘깁니다.',where:'물류 회사',out:'배송 중인 상자',fail:'재고가 없으면 창고가 출고를 거절함',on:['e4']}],
+};
+// ===== DATA 끝 =====
+
+// ===== 엔진: 바꾸지 않는다 =====
+const BOOKS = Array.isArray(DATA) ? DATA : [DATA], ROOT = document.getElementById('xp'), PRISTINE = ROOT.innerHTML;
+let offs = [];
+function boot(DATA) {
+const NS = 'http://www.w3.org/2000/svg', $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const { boxes: BOXES, lines: LINES, frames: FRAMES, overview: OVERVIEW, steps: STEPS, size: SIZE } = DATA;
+const BOX = Object.fromEntries(BOXES.map(b => [b.id, b])), LINE = Object.fromEntries(LINES.map(l => [l.id, l]));
+const wrap = i => { const n = STEPS.length + 1; return ((i + 1) % n + n) % n - 1; };
+// 단계가 켜는 상자: 이름이 적힌 것과, 이름이 적힌 선의 양 끝.
+const lit = on => { const ids = new Set(on); for (const id of on) { const l = LINES.find(x => x.id === id); if (l?.from) ids.add(l.from); if (l) ids.add(l.to); } return ids; };
+
+$('title').innerHTML = esc(DATA.title[0]) + '<mark>' + esc(DATA.title[1]) + '</mark>';
+$('lgd').hidden = !DATA.legend; if (DATA.legend) { $('lg0').textContent = DATA.legend[0]; $('lg1').textContent = DATA.legend[1]; }
+document.title = DATA.title.join('');
+
+function node(b) {
+  let o = `<g class="node" id="${b.id}" data-id="${b.id}" tabindex="0" role="button" aria-label="${esc(b.title)}"><rect class="box" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="14"/><text class="t" x="${b.x + 16}" y="${b.y + 32}">${esc(b.title)}</text>`;
+  b.lines.forEach((l, i) => o += `<text class="s" x="${b.x + 16}" y="${b.y + 60 + i * 23}">${esc(l)}</text>`);
+  if (b.tag) { const th = 34, ty = b.y + b.h - 12 - th; o += `<rect class="tag-${b.tag[1]}" x="${b.x + 12}" y="${ty}" width="${b.w - 24}" height="${th}" rx="8"/><text class="tagt tt-${b.tag[1]}" x="${b.x + 22}" y="${ty + 23}">${esc(b.tag[0])}</text>`; }
+  (b.kids || []).forEach(([name, what, tone], i, all) => {
+    const w = (b.w - 24 - (all.length - 1) * 10) / all.length, x = b.x + 12 + i * (w + 10), y = b.y + 76;
+    o += `<rect class="tag-${tone}" x="${x}" y="${y}" width="${w}" height="${b.h - 88}" rx="10"/><text class="tagt kid tt-${tone}" x="${x + 14}" y="${y + 26}">${esc(name)}</text><text class="s" x="${x + 14}" y="${y + 50}">${esc(what)}</text>`;
+  });
+  return o + '</g>';
+}
+let s = `<svg viewBox="0 0 ${SIZE[0]} ${SIZE[1]}" role="img" aria-label="${esc(DATA.name)}"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+FRAMES.forEach(f => s += `<g class="frame ${f.tone}"><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="18"/><text x="${f.x + 20}" y="${f.y + 30}">${esc(f.label)}</text></g>`);
+LINES.forEach(l => s += `<path id="${l.id}" data-id="${l.id}" class="edge${l.dash ? ' dash' : ''}" d="${l.d}" marker-end="url(#ah)"/>`);
+BOXES.forEach(b => s += node(b));
+LINES.filter(l => l.lx != null).forEach(l => s += `<text class="elabel" data-id="${l.id}" x="${l.lx}" y="${l.ly}">${esc(l.label || '')}</text>`);
+$('dg').insertAdjacentHTML('beforeend', s + '</svg>');
+const svg = $('dg').querySelector('svg');
+
+[OVERVIEW, ...STEPS].forEach((st, j) => {
+  const b = document.createElement('button'); b.setAttribute('role', 'tab'); b.title = st.h;
+  b.textContent = j ? `${j}. ${st.k}` : '전체'; b.onclick = () => go(j - 1); $('steps').appendChild(b);
+});
+
+let cur = -1, added = [], timers = [];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const anim = (tag, attrs) => { const a = document.createElementNS(NS, tag); for (const k in attrs) a.setAttribute(k, attrs[k]); return a; };
+// 켜진 선 위로 점이 일의 방향으로 움직이고, 번호가 붙은 일은 번호 순서대로 한 줄씩 움직인다.
+function dot(p, k, slot) {
+  if (calm) return;
+  const dur = (slot ? slot[1] * 1.4 : Math.max(1.4, p.getTotalLength() / 150)).toFixed(2) + 's';
+  const c = document.createElementNS(NS, 'circle');
+  c.setAttribute('r', '6.5'); c.setAttribute('class', 'mover' + (p.classList.contains('dash') ? ' d' : ''));
+  const m = anim('animateMotion', { dur, repeatCount: 'indefinite', begin: 'indefinite' });
+  const mp = document.createElementNS(NS, 'mpath'); mp.setAttribute('href', '#' + p.id); m.appendChild(mp); c.appendChild(m);
+  const parts = [m];
+  if (slot) {
+    const [i, n] = slot, a = i / n, b = (i + 1) / n;
+    Object.entries({ calcMode: 'linear', keyPoints: '0;0;1;1', keyTimes: `0;${a};${b};1` }).forEach(([k2, v]) => m.setAttribute(k2, v));
+    const o = anim('animate', { attributeName: 'opacity', dur, repeatCount: 'indefinite', begin: 'indefinite', calcMode: 'discrete',
+      ...(i === 0 ? { values: '1;0', keyTimes: `0;${b}` } : { values: '0;1;0', keyTimes: `0;${a};${b}` }) });
+    c.appendChild(o); parts.push(o);
+  }
+  svg.appendChild(c); added.push(c);
+  timers.push(setTimeout(() => parts.forEach(x => x.beginElement()), slot ? 0 : k * 180));
+}
+
+function go(i) {
+  cur = wrap(i);
+  const st = cur < 0 ? OVERVIEW : STEPS[cur], on = cur < 0 ? null : lit(st.on), seq = st.seq || [];
+  svg.classList.toggle('dim', !!on);
+  svg.querySelectorAll('[data-id]').forEach(e => e.classList.toggle('on', !!on && on.has(e.dataset.id)));
+  [...$('steps').children].forEach((b, j) => { const k = j - 1; b.className = k < cur ? 'done' : k === cur ? 'cur' : ''; b.setAttribute('aria-selected', k === cur); });
+  // 언제(t)와 얼마나(w)는 쓸 말이 있을 때만 적는다. 전체 보기에서는 윗줄을 아예 숨긴다.
+  $('ex-n').textContent = cur < 0 ? '' : `${cur + 1} / ${STEPS.length}단계`;
+  $('ex-t').textContent = st.t || ''; $('ex-w').textContent = st.w || ''; $('ex-h').textContent = st.h;
+  $('ex-when').hidden = cur < 0;
+  // 긴 설명(p)은 옆 칸에 두지 않고 「자세히 보기」 창에 띄운다. 번호 줄(seq)이 없는 전체 보기만 옆 칸에 바로 보인다.
+  const paras = [].concat(st.p || []);
+  $('ex-p').hidden = !!seq.length; $('ex-p').textContent = seq.length ? '' : paras.join(' ');
+  $('more').hidden = !seq.length || !paras.length;
+  $('dlg-n').textContent = $('ex-n').textContent; $('dlg-h').textContent = st.h; $('dlg-p').innerHTML = paras.map(x => `<p>${esc(x)}</p>`).join('');
+  $('ex-where').textContent = st.where; $('ex-out').textContent = st.out; $('ex-fail').textContent = st.fail;
+  $('ex-seq').hidden = !seq.length; $('ex-seq').innerHTML = seq.map(x => `<li>${esc(x[1])}${x[3] ? `<span class="why">${esc(x[3])}</span>` : ''}</li>`).join('');
+  timers.forEach(clearTimeout); added.forEach(e => e.remove()); added = []; timers = [];
+  const path = id => svg.querySelector(`path[id="${id}"]`);
+  const numbered = new Set(seq.map(x => x[0]));
+  // 선 이름표는 단계마다 바뀐다: seq의 세 번째 값이 글자면 이 단계에서 그 선에 붙는 이름표다.
+  svg.querySelectorAll('.elabel').forEach(e => { e.textContent = LINE[e.dataset.id].label || ''; });
+  seq.forEach(([id, , v]) => { const e = svg.querySelector(`.elabel[data-id="${id}"]`); if (e && typeof v === 'string') e.textContent = v; });
+  (cur < 0 ? LINES.map(l => l.id) : st.on).filter(id => !numbered.has(id)).map(path).forEach((p, k) => p && dot(p, k));
+  seq.forEach(([id, , v], k) => {
+    const p = path(id), l = LINE[id], e = svg.querySelector(`.elabel[data-id="${id}"]`); let x, y;
+    if (p) dot(p, k, [k, seq.length]);
+    // 번호는 그 선의 이름표 바로 왼쪽에 붙는다. 이름표가 없는 선만 선 위에, 상자는 왼쪽 위 모서리에.
+    if (p && e && e.textContent) { x = l.lx - 15; y = l.ly - 5; }
+    else if (p) { const pt = p.getPointAtLength(p.getTotalLength() * (typeof v === 'number' ? v : 0.5)); x = pt.x; y = pt.y; }
+    else { const b = BOX[id]; if (!b) return; x = b.x + 2; y = b.y + 2; }
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'badge');
+    g.innerHTML = `<circle cx="${x}" cy="${y}" r="12"/><text x="${x}" y="${y + 5}" text-anchor="middle">${k + 1}</text>`;
+    svg.appendChild(g); added.push(g);
+  });
+}
+
+// 상자를 누르면 그 상자를 쓰는 다음 단계로, 없으면 처음 쓰는 단계로 간다.
+const pick = id => { const n = STEPS.findIndex((st, j) => j > cur && st.on.includes(id)); go(n >= 0 ? n : Math.max(0, STEPS.findIndex(st => st.on.includes(id)))); };
+svg.querySelectorAll('.node').forEach(g => {
+  g.onclick = () => pick(g.dataset.id);
+  g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g.dataset.id); } };
+});
+const big = v => { $('dg').classList.toggle('big', v); $('zoom').setAttribute('aria-expanded', v); };
+$('zoom').onclick = () => big(true); $('close').onclick = () => big(false);
+const dlg = $('dlg');
+$('more').onclick = () => dlg.showModal(); $('dlg-x').onclick = () => dlg.close();
+dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+$('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,select') || dlg.open) return;
+  if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1); else if (e.key === 'Escape') big(false);
+});
+// #3은 3단계를 열고, ?nodim은 흐림을 꺼서 모든 선을 한 번에 확인한다.
+if (/nodim/.test(location.search)) $('xp').classList.add('nodim');
+const n = Number(location.hash.slice(1));
+go(Number.isInteger(n) && n >= 1 && n <= STEPS.length ? n - 1 : -1);
+// ?more는 그 단계의 자세히 보기 창을 연 채로 시작한다(스크린샷 확인용).
+if (/more/.test(location.search) && !$('more').hidden) dlg.showModal();
+}
+// 책갈피를 누르면 그 책갈피의 그림으로 화면을 새로 그린다. ?book=2는 둘째 책갈피로 시작한다(스크린샷 확인용).
+function openBook(i, first) {
+  offs.forEach(f => f()); offs = [];
+  ROOT.innerHTML = PRISTINE;
+  if (!first) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+  const add = document.addEventListener;
+  document.addEventListener = function (t, f, o) { offs.push(() => document.removeEventListener(t, f, o)); return add.call(document, t, f, o); };
+  try { boot(BOOKS[i]); } finally { document.addEventListener = add; }
+  const bar = document.getElementById('books'); bar.hidden = BOOKS.length < 2;
+  BOOKS.forEach((b, j) => { const x = document.createElement('button'); x.setAttribute('role', 'tab'); x.setAttribute('aria-selected', j === i); x.textContent = b.tab; x.className = j === i ? 'cur' : ''; x.onclick = () => openBook(j); bar.appendChild(x); });
+  ROOT.querySelectorAll('[data-book]').forEach(e => { e.hidden = Number(e.dataset.book) !== i + 1; });
+}
+const bk = Number((location.search.match(/[?&]book=(\d+)/) || [])[1]);
+openBook(bk >= 1 && bk <= BOOKS.length ? bk - 1 : 0, true);
+</script>
+</body>
+</html>
