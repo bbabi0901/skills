@@ -96,12 +96,26 @@ body { margin:0; background:#f6f6f6; }
 .xp .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
 @media (max-width:860px) { .xp .two, .xp .body { grid-template-columns:minmax(0,1fr); } .xp .dgwrap svg { min-width:640px; max-height:none; } }
 @media (prefers-reduced-motion: reduce) { .xp .node, .xp .edge, .xp .elabel { transition:none; } .xp .node.on .box { animation:none; } }
+/* 좌우 비교(side): 책갈피 둘을 한 화면에 나란히 둔다. 각 그림은 이 파일을 ?book=N&embed로 다시 연 것이다. */
+.xp.side > #main, .xp.side > .books { display:none; }
+.xp .top { font-size:20px; font-weight:800; letter-spacing:-.03em; margin:0 0 8px; color:var(--ink); }
+.xp .cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:12px; }
+.xp .cols iframe { width:100%; border:0; height:560px; display:block; }
+@media (max-width:1000px) { .xp .cols { grid-template-columns:minmax(0,1fr); } }
+.xp.embed { padding:0 0 4px; max-width:none; }
+.xp.embed > :not(#main):not(dialog), .xp.embed .tools, .xp.embed .hint { display:none; }
+.xp.embed h1 { font-size:17px; } .xp.embed .xcard { padding:10px 12px; }
+.xp.embed .body { grid-template-columns:minmax(0,1fr); margin-top:6px; gap:8px; } .xp.embed .dgwrap svg { min-width:0; }
+.xp.embed .explain { padding:8px 10px; } .xp.embed .when { padding:3px 8px; margin-bottom:4px; } .xp.embed .when b { font-size:15px; }
+.xp.embed .explain h2 { font-size:14.5px; } .xp.embed .explain p, .xp.embed .seq { font-size:13px; } .xp.embed .seq { margin-top:4px; }
+.xp.embed .more-btn { margin-top:6px; padding:4px 10px; width:auto; }
+.xp.embed .kv { grid-template-columns:1fr 1fr 1.4fr; margin-top:6px; } .xp.embed .kv div { padding:4px 8px; font-size:12.5px; }
 </style>
 </head>
 <body>
 <div class="xp" id="xp">
   <div class="books" id="books" role="tablist" aria-label="책갈피" hidden></div>
-  <div class="xcard">
+  <div class="xcard" id="main">
     <div class="head">
       <div><h1 id="title"></h1></div>
       <div class="tools">
@@ -304,7 +318,18 @@ function openBook(i, first) {
   ROOT.querySelectorAll('[data-book]').forEach(e => { e.hidden = Number(e.dataset.book) !== i + 1; });
 }
 const bk = Number((location.search.match(/[?&]book=(\d+)/) || [])[1]);
-openBook(bk >= 1 && bk <= BOOKS.length ? bk - 1 : 0, true);
+// 좌우 비교: 첫 책갈피에 side:'페이지 제목'을 적으면 책갈피 둘을 좌우에 나란히 그린다. ?book=N이 붙으면 그 책갈피만 연다(스크린샷 확인용).
+const EMBED = /[?&]embed/.test(location.search), SIDE = !EMBED && !bk && BOOKS.length === 2 && BOOKS[0].side;
+if (SIDE) {
+  ROOT.classList.add('side'); document.title = BOOKS[0].side;
+  const top = document.createElement('h1'), cols = document.createElement('div'); top.className = 'top'; top.textContent = BOOKS[0].side; cols.className = 'cols';
+  BOOKS.forEach((b, j) => { const f = document.createElement('iframe'); f.title = b.tab; f.src = location.pathname.split('/').pop() + '?book=' + (j + 1) + '&embed'; cols.appendChild(f); });
+  ROOT.prepend(top, cols);
+  addEventListener('message', e => { const f = e.data && cols.children[e.data.book - 1]; if (f && e.data.h) f.style.height = e.data.h + 'px'; });
+} else {
+  openBook(bk >= 1 && bk <= BOOKS.length ? bk - 1 : 0, true);
+  if (EMBED) { ROOT.classList.add('embed'); document.body.style.background = 'transparent'; new ResizeObserver(() => parent.postMessage({ book: bk, h: document.documentElement.scrollHeight }, '*')).observe(document.body); }
+}
 </script>
 </body>
 </html>

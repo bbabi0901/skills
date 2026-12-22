@@ -3,6 +3,8 @@
 # Usage: powershell -File shoot.ps1 -Page C:\path\page.html -Steps 9 -Out C:\path\shots [-Book 2]   (shoot each bookmark into its own folder)
 param([Parameter(Mandatory)][string]$Page, [Parameter(Mandatory)][int]$Steps, [Parameter(Mandatory)][string]$Out, [int]$Book = 0)
 $ErrorActionPreference = 'Stop'
+node (Join-Path $PSScriptRoot 'check.mjs') $Page  # rule check first
+if ($LASTEXITCODE) { exit 1 }
 $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
 New-Item -ItemType Directory -Force $Out | Out-Null
 $url = 'file:///' + ((Resolve-Path $Page).Path -replace '\\', '/')
