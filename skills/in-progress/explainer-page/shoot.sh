@@ -1,9 +1,10 @@
 #!/bin/sh
 # Screenshots of a flow page: the whole picture, every step at both sizes, and the picture with dimming off,
 # at the two sizes the page must fit (1440x860, 1200x760) plus a narrow one (760).
-# Usage: sh shoot.sh page.html 9 shots
+# Usage: sh shoot.sh page.html 9 shots [book]   (book: 2 for the second bookmark; shoot each bookmark into its own folder)
 set -e
-PAGE=$1; STEPS=$2; OUT=$3
+PAGE=$1; STEPS=$2; OUT=$3; BOOK=${4:-}
+Q=?; [ -n "$BOOK" ] && Q="?book=$BOOK&"
 [ -n "$OUT" ] || { echo "usage: sh shoot.sh page.html steps outdir" >&2; exit 2; }
 B=
 for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
@@ -25,14 +26,14 @@ shot() {
     --screenshot="$DIR/$1.png" "$URL$3" >/dev/null 2>&1 || true
   echo "$OUT/$1.png"
 }
-shot all-1440 1440,860 ""
-shot all-1200 1200,760 ""
-shot all-760 760,1400 ""
-shot nodim 1440,860 "?nodim#1"
+shot all-1440 1440,860 "$Q"
+shot all-1200 1200,760 "$Q"
+shot all-760 760,1400 "$Q"
+shot nodim 1440,860 "${Q}nodim#1"
 i=1
 while [ "$i" -le "$STEPS" ]; do
-  shot "$(printf 'step%02d' "$i")" 1440,860 "#$i"
-  shot "$(printf 'step%02d-1200' "$i")" 1200,760 "#$i"
-  shot "$(printf 'more%02d' "$i")" 1440,860 "?more#$i"
+  shot "$(printf 'step%02d' "$i")" 1440,860 "$Q#$i"
+  shot "$(printf 'step%02d-1200' "$i")" 1200,760 "$Q#$i"
+  shot "$(printf 'more%02d' "$i")" 1440,860 "${Q}more#$i"
   i=$((i + 1))
 done
